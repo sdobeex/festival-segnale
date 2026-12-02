@@ -1,14 +1,13 @@
-/* Stile iniziale: tipografia, colori e variabili CSS sono già predisposti.
-   Lavoreremo su collegamenti, CSS condiviso e disposizione delle schede. */
+/* Segnale: esempio completo della consegna su Home e Programma. */
 
-/* Scelte comuni: ogni regola usa var() per richiamarne il valore. */
+/* Valori condivisi: le regole interessate li richiamano con var(). */
 :root {
-  --colore-primario: #8f2509;
-  --colore-primario-scuro: #6b1c07;
+  --colore-primario: #234c78;
+  --colore-primario-scuro: #163454;
   --colore-sfondo: #f5f2e9;
   --colore-testo: #202923;
   --font-testo: Arial, Helvetica, sans-serif;
-  --font-titoli: Georgia, "Times New Roman", serif;
+  --font-titoli: "Lora", Georgia, "Times New Roman", serif;
 }
 
 * {
@@ -29,12 +28,11 @@ a {
 }
 
 a:hover {
-  text-decoration-thickness: 3px;
+  text-decoration: underline;
 }
 
-a:focus-visible {
+a:focus {
   outline: 3px solid var(--colore-testo);
-  outline-offset: 4px;
 }
 
 .container {
@@ -43,8 +41,14 @@ a:focus-visible {
   margin: 0 auto;
 }
 
+/* Il fondo opaco mantiene il contrasto durante lo scorrimento.
+   z-index tiene l'intestazione davanti a galleria e mappa. */
 .site-header {
-  padding: 1.25rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--colore-sfondo);
+  padding: 0.625rem 0;
   border-bottom: 4px solid var(--colore-primario);
 }
 
@@ -65,18 +69,16 @@ a:focus-visible {
 }
 
 nav {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
+/* Menu semplice: i collegamenti vanno a capo se manca spazio. */
 nav a {
   display: inline-block;
   margin-right: 1rem;
   padding: 0.25rem 0;
 }
 
-nav a[aria-current="page"] {
-  font-weight: bold;
-}
 
 .intro {
   padding: 3rem 0 1rem;
@@ -156,7 +158,7 @@ h3 {
   margin-bottom: 0.5rem;
 }
 
-/* Griglia delle schede: una colonna di base (schermi stretti). */
+/* Disposizione di base: una colonna. */
 .event-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -180,11 +182,8 @@ h3 {
   padding: 1.5rem;
 }
 
-.event-body p:last-child {
-  margin-bottom: 0;
-}
-
 .event-place {
+  margin-bottom: 0;
   color: #46564b;
   font-size: 0.875rem;
 }
@@ -198,6 +197,7 @@ h3 {
 
 .skip-link {
   position: absolute;
+  z-index: 20;
   top: -6rem;
   left: 1rem;
   padding: 0.75rem 1rem;
@@ -209,160 +209,200 @@ h3 {
   top: 1rem;
 }
 
-/* Pagina Info e luoghi: galleria Swiper. */
-.galleria {
+/* Da 600 px: due colonne. */
+@media (min-width: 600px) {
+  .event-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Da 1024 px: tre colonne. Questa regola segue quella da 600 px. */
+@media (min-width: 1024px) {
+  .event-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Info e luoghi: componenti aggiunti al sito esistente. */
+button {
+  padding: 0.65rem 0.5rem;
+  border: 2px solid var(--colore-primario);
+  border-radius: 0.5rem;
+  background: var(--colore-primario);
+  color: #ffffff;
+  font-family: var(--font-testo);
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--colore-primario-scuro);
+}
+
+button:focus {
+  outline: 3px solid var(--colore-testo);
+}
+
+.venue-gallery {
   max-width: 54rem;
 }
 
-.galleria-luoghi {
+.venue-swiper {
+  width: 100%;
+}
+
+.venue-slide {
+  margin: 0;
   overflow: hidden;
   border: 1px solid #b7c0b7;
   border-radius: 0.75rem;
   background: #ffffff;
 }
 
-.galleria-slide {
-  margin: 0;
-}
-
-.galleria-slide img {
+.venue-slide img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.galleria-slide figcaption {
-  padding: 1rem 1.25rem 1.25rem;
+.venue-slide figcaption {
+  padding: 1.25rem;
 }
 
-.galleria-slide figcaption strong {
-  display: block;
-  font-family: var(--font-titoli);
-  font-size: 1.25rem;
-}
-
-.galleria-comandi {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+.gallery-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.75rem;
   margin-top: 1rem;
 }
 
-.galleria-pulsante {
-  padding: 0.75rem 1rem;
-  white-space: nowrap;
-  border: 0;
-  border-radius: 0.5rem;
-  background: var(--colore-primario);
-  color: #ffffff;
-  font: inherit;
-  font-weight: bold;
-  cursor: pointer;
+.gallery-count {
+  margin: 0.75rem 0 0;
+  text-align: center;
 }
 
-.galleria-pulsante:hover {
-  background: var(--colore-primario-scuro);
+@media (max-width: 319px) {
+  .gallery-label {
+    font-size: 0;
+  }
 }
 
-.galleria-pulsante:focus-visible {
-  outline: 3px solid var(--colore-testo);
-  outline-offset: 3px;
-}
-
-/* Swiper disattiva il pulsante alla prima e all'ultima foto. */
-.galleria-pulsante:disabled,
-.galleria-pulsante.swiper-button-disabled {
-  background: #d8d2c5;
-  color: #46564b;
-  cursor: not-allowed;
-}
-
-/* Swiper dà al contatore width: 100%; qui torna alla sua misura. */
-.galleria-contatore {
-  width: auto;
-  margin: 0;
-  color: #46564b;
-  font-weight: bold;
-}
-
-.crediti {
-  color: #46564b;
-  font-size: 0.875rem;
-}
-
-/* Pagina Info e luoghi: mappa e indirizzi. */
-#mappa-sedi {
-  display: block;
-  width: 100%;
-  height: 22rem;
-  border: 1px solid #b7c0b7;
-  border-radius: 0.75rem;
-}
-
-.mappa-link {
-  margin-top: 0.75rem;
-}
-
-.sedi-titolo {
-  margin-top: 2rem;
-}
-
-.sedi {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sede {
-  padding: 1.25rem;
+.map-container {
+  margin: 1.5rem 0;
+  overflow: hidden;
   border: 1px solid #b7c0b7;
   border-radius: 0.75rem;
   background: #ffffff;
 }
 
-.sede h4 {
-  margin: 0 0 0.5rem;
+.map-container iframe {
+  display: block;
+  width: 100%;
+  height: 28rem;
+  border: 0;
+}
+
+.venue-addresses {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.venue-address {
+  padding: 1.25rem;
+  border: 1px solid #b7c0b7;
+  border-radius: 0.75rem;
+}
+
+.teaching-note {
+  margin-top: 2rem;
+}
+
+@media (min-width: 768px) {
+  .venue-addresses {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Meteo: riquadro semplice, coerente con le schede degli indirizzi. */
+.meteo-box {
+  max-width: 32rem;
+  padding: 1.25rem;
+  border: 1px solid #b7c0b7;
+  border-radius: 0.75rem;
+}
+.meteo-box p { margin: 0 0 0.5rem; }
+.meteo-valori {
   font-family: var(--font-titoli);
-  font-size: 1.125rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.meteo-valori:empty { display: none; }
+.meteo-fonte { color: #46564b; font-size: 0.875rem; }
+
+/* Notizie da Torino: elenco semplice con la data sopra il titolo. */
+.notizie {
+  max-width: 65ch;
+  padding: 0;
+  list-style: none;
+}
+.notizie li {
+  margin-bottom: 0.75rem;
+}
+.notizia-data {
+  display: block;
+  color: #46564b;
+  font-size: 0.875rem;
+}
+.notizie-fonte { color: #46564b; font-size: 0.875rem; }
+
+/* Info e luoghi generata dai dati: messaggi, titoli ed elenco degli eventi di ogni sede. */
+#sedi-messaggio:empty,
+#schede-messaggio:empty,
+#messaggio:empty {
+  display: none;
 }
 
-.sede p {
+.venue-addresses-title {
+  margin-top: 2rem;
+}
+
+.venue-address-title {
   margin: 0 0 0.25rem;
+  font-family: var(--font-titoli);
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 
-.sede-festival {
+.venue-events-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.venue-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.venue-events li {
+  margin-bottom: 0.5rem;
+}
+
+.venue-event-time {
+  display: block;
   color: #46564b;
   font-size: 0.875rem;
 }
 
-.sede a {
-  display: inline-block;
-  margin-top: 0.75rem;
+.venue-event-name {
+  font-weight: bold;
 }
 
-/* Da 600 px in su: due colonne. */
-@media (min-width: 600px) {
-  .event-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  #mappa-sedi {
-    height: 28rem;
-  }
-}
-
-/* Da 1024 px in su: tre colonne. */
-@media (min-width: 1024px) {
-  .event-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .sedi {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.venue-events-empty {
+  color: #46564b;
+  font-size: 0.875rem;
 }

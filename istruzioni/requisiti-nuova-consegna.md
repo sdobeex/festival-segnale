@@ -1,82 +1,101 @@
-# Segnale — Nuova pagina Info e luoghi
+# Segnale — I dati su Supabase
 
-Completa il tuo sito Segnale aggiungendo una pagina **Info e luoghi**, con galleria fotografica, mappa e indirizzi.
+Il foglio Google lascia il posto a un **database**: eventi e sedi diventano due tabelle collegate su Supabase. Il Programma le legge dal database e anche **Info e luoghi** genera dai dati la galleria delle sedi e le loro schede, con gli eventi di ciascuna. I dati si cambiano dal pannello di Supabase, senza toccare il codice e senza commit.
 
-## Punto di partenza
+## Da dove partire
 
-Continua dal tuo sito Segnale già completato. Se devi recuperare, usa la versione completa della consegna precedente fornita dal docente. Conserva una versione funzionante prima di iniziare.
+**Se hai svolto la consegna precedente, continua dal tuo sito**, conservando le tue personalizzazioni. Se non l’hai svolta, usa come base di recupero il sito dello ZIP.
 
-## Pagina e navigazione
+Ti servono due file CSV:
 
-- Aggiungi `info.html`, con un titolo di pagina appropriato e una sola intestazione principale `h1`.
-- Aggiungi la voce Info e luoghi nel menu di Home, Programma e nuova pagina.
-- Mantieni stile e personalizzazioni del tuo sito, usando il CSS condiviso. La nuova pagina deve funzionare alle larghezze di 375, 768 e 1280 px, senza scorrimento orizzontale.
-- Mantieni i sei eventi e i collegamenti precedenti.
+- `dati/eventi.csv`: i tuoi eventi. Se li hai nel foglio Google, scaricali con **File > Scarica > Valori separati da virgola (.csv)** dalla scheda `eventi`; altrimenti usa quello dello ZIP.
+- `dati/sedi.csv`: usa quello dello ZIP. Rispetto al foglio ha cinque campi in più: `luogo`, `immagine` e `immagine_alt` servono a Info e luoghi; `latitudine` e `longitudine` servono solo per la mappa facoltativa con Leaflet (punto 6), ma importale comunque. Se nel tuo sito hai cambiato le sedi, correggi le righe.
 
-## Galleria
+Ti serve anche un account Supabase: puoi entrare con il tuo account GitHub. Le notizie facoltative della consegna precedente, se le hai fatte, possono restare sul foglio.
 
-- Integra Swiper 14.4.0 da CDN, con CSS e JavaScript della stessa versione. La versione usata nell’esempio docente è 14.4.0.
-- Usa le tre fotografie nella cartella `assets/luoghi/`, una per sede, accompagnate da nome e didascalia.
-- Mostra una fotografia alla volta e consenti di raggiungerle tutte con comandi precedente/successivo.
-- Non attivare l’avanzamento automatico.
-- Non è richiesto copiare esattamente l’aspetto o i cambiamenti dei pulsanti dell’esempio docente sotto i 320 px.
+## 1. Crea il progetto
 
-## Mappa e indirizzi
+Su [supabase.com](https://supabase.com) entra con GitHub e crea un progetto (**New project**): scegli un nome, una password del database da conservare e una regione europea. Basta il piano gratuito. Un progetto senza attività per una settimana va in pausa: prima di ogni consegna apri il pannello e controlla che sia attivo.
 
-- Incorpora la mappa uMap condivisa, partendo dall’iframe fornito: non occorre creare una mappa o un account.
-- Adatta la larghezza al contenitore, mantieni il titolo descrittivo dell’iframe e il collegamento alla vista a schermo intero.
-- Riporta anche fuori dalla mappa i nomi e gli indirizzi delle tre sedi e un collegamento alle indicazioni per ciascuna (puoi usare Google Maps).
+## 2. Crea le tabelle
 
-  - Sede centrale, Corso Duca degli Abruzzi 24;
-  - Politecnico al Valentino, Viale Mattioli 39;
-  - sede di Mirafiori, Corso Luigi Settembrini 178. Tutte a Torino.
+Nel **Table Editor** crea prima la tabella `sedi`, poi `eventi`, importando i due CSV (**New table**, poi importa i dati dal file). Prima di salvare controlla:
 
-## Accessibilità e verifiche
+- `id`: numero intero (`int8`) e chiave primaria, in tutte e due le tabelle: spunta **Primary**, finché compare l’avviso «No primary keys selected» la chiave manca;
+- `latitudine` e `longitudine`: numeri con la virgola (`float8`);
+- `data`, `orario` e gli altri campi: testo (`text`);
+- `sede_id` in `eventi`: numero intero (`int8`);
+- **Row Level Security** attiva, come propone Supabase.
 
-- Titoli ordinati, testi alternativi appropriati per le fotografie e contrasto leggibile fra testo e sfondo. Per il testo normale usa il riferimento di almeno 4,5:1 richiamato a lezione.
-- Verifica il focus e l’uso da tastiera dei comandi della galleria.
-- Apri il sito a 375, 768 e 1280 px; controlla menu, immagini, didascalie, comandi e mappa.
+**La chiave esterna.** `sede_id` deve essere una chiave esterna verso `sedi.id`: è lei che fa rifiutare a Supabase una sede che non esiste. Puoi aggiungerla nella finestra della nuova tabella, sezione **Foreign keys**, ma dopo il salvataggio controlla che ci sia: in Table Editor la colonna `sede_id` di `eventi` deve mostrare il collegamento verso `sedi`. Se manca, apri **SQL Editor**, poi **New query**, incolla questa riga e premi **Run**:
 
-## AI e pubblicazione
-
-Puoi usare un chatbot o lavorare direttamente sul codice. In entrambi i casi verifica il risultato. Conserva una breve traccia delle richieste e dei controlli: non sono richiesti log completi o abbonamenti AI.
-
-Aggiorna la stessa repository e GitHub Pages con il percorso già usato, poi controlla la versione pubblica. Non sono richiesti Node.js, npm, compilazione o un numero fisso di commit.
-
-## Materiali e riferimenti
-
-Le fotografie sono già nello ZIP:
-
-| File | Sede e contenuto della didascalia |
-| --- | --- |
-| `assets/luoghi/sede-centrale.jpg` | Sede centrale — Corso Duca degli Abruzzi 24 — Officina Nord nel festival immaginario. |
-| `assets/luoghi/politecnico-valentino.jpg` | Politecnico al Valentino — Viale Mattioli 39 — Spazio Forma nel festival immaginario. |
-| `assets/luoghi/mirafiori.jpg` | Sede di Mirafiori — Corso Luigi Settembrini 178 — Cortile Comune nel festival immaginario. |
-
-Scrivi testi alternativi appropriati per le fotografie. Puoi rielaborare le didascalie mantenendo corrette le informazioni.
-
-- [Swiper: esempio minimo di integrazione](https://swiperjs.com/get-started). Segui i passaggi relativi a CDN, struttura HTML e inizializzazione; adatta l’esempio al tuo sito.
-- CSS della versione usata: `https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css`.
-- JavaScript della stessa versione: `https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js`.
-
-### Codice della mappa da incorporare
-
-Inserisci questo iframe nella sezione **Come arrivare** di `info.html`. Conserva l’indirizzo completo e il titolo descrittivo; adatta le dimensioni nel CSS condiviso.
-
-```html
-<iframe id="mappa-sedi"
-  title="Mappa delle tre sedi di riferimento per il festival Segnale a Torino"
-  src="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&amp;miniMapControl=false&amp;scrollWheelZoom=false&amp;zoomControl=true&amp;editMode=disabled&amp;moreControl=true&amp;searchControl=null&amp;tilelayersControl=null&amp;embedControl=null&amp;datalayersControl=true&amp;onLoadPanel=none&amp;captionBar=false&amp;captionMenus=true#12/45.0465/7.6528"></iframe>
+```sql
+alter table eventi add constraint eventi_sede_id_fkey foreign key (sede_id) references sedi (id);
 ```
 
-Aggiungi sotto la mappa anche il collegamento alla vista a schermo intero:
+Se risponde con un errore, in `eventi` c’è un `sede_id` che non corrisponde a nessuna sede: correggilo e riprova.
 
-```html
-<a href="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&amp;miniMapControl=false&amp;scrollWheelZoom=true&amp;zoomControl=true&amp;editMode=disabled&amp;moreControl=true&amp;searchControl=null&amp;tilelayersControl=null&amp;embedControl=null&amp;datalayersControl=true&amp;onLoadPanel=none&amp;captionBar=false&amp;captionMenus=true#12/45.0465/7.6528">Visualizza la mappa a schermo intero</a>
+Lo schema è lo stesso della scheda dati: due entità, una sede con zero o più eventi.
+
+## 3. Le regole di accesso
+
+Perché il sito possa leggere una tabella servono due cose: una **regola** di Row Level Security e il **permesso** di lettura.
+
+- **La regola.** Con Row Level Security attiva e nessuna regola, nessuno può leggere le tabelle: il sito riceve un elenco vuoto, non un errore. Per ciascuna tabella aggiungi una regola che permette a chiunque **soltanto di leggere**: **Add RLS policy**, poi **Create policy** e il modello **Enable read access for all users** (operazione `SELECT`, per tutti, condizione `true`). Nessuna regola per inserire, modificare o cancellare: i dati si cambiano solo dal pannello.
+- **Il permesso.** Nei progetti nuovi Supabase non rende leggibili le tabelle da sole: senza permesso il sito riceve l’errore «permission denied for table». Apri **SQL Editor**, poi **New query**, incolla queste due righe e premi **Run**:
+
+```sql
+grant select on sedi to anon;
+grant select on eventi to anon;
 ```
 
-### Fonti delle fotografie fornite
+`anon` è chi visita il sito senza accedere; `select` vuol dire soltanto leggere.
 
-- Sede centrale: Neq00, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Politecnico_di_Torino,_sede_di_corso_Duca_degli_Abruzzi,_Torino.jpg).
-- Valentino: Simo.Albo80, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Il_cortile_geometrico_del_Valentino.jpg).
-- Mirafiori: [ICIS](https://www.icis.it/wp-content/uploads/2024/10/L2300-CENTRO-DESIGN-anteprima.jpg).
+## 4. L’indirizzo e la chiave
+
+In **Project Settings > API Keys** trovi l’indirizzo del progetto e la **publishable key** (comincia con `sb_publishable_`). Queste due vanno nel codice del sito: i dati li proteggono le regole del punto 3. La **secret key** non va mai nel sito né nella repository.
+
+## 5. Il Programma legge Supabase
+
+Fai in modo che `programma.html` legga eventi e sedi dalle due tabelle invece che dal foglio, con la libreria `supabase-js` da CDN:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+```
+
+Tutto il resto resta come prima: schede, stile, nome della sede, messaggi di caricamento, di nessun evento e d’errore, «Sede da definire». Da Supabase `id` e `sede_id` arrivano come numeri.
+
+## 6. Info e luoghi dai dati
+
+In `info.html` la galleria e le schede delle sedi non sono più scritte a mano: le genera il codice leggendo la tabella `sedi`, ed `eventi` per sapere che cosa ospita ogni sede.
+
+- **Galleria:** una fotografia per sede, con il testo alternativo e una didascalia con luogo e indirizzo. Swiper si avvia solo dopo che le fotografie sono arrivate: se parte prima, la galleria resta vuota.
+- **Schede delle sedi:** per ogni sede il luogo, il nome nel festival, l’indirizzo, il collegamento alle indicazioni e l’elenco degli eventi che ospita, oppure un messaggio se non ne ospita.
+- **Stati:** messaggio di caricamento, di nessuna sede e d’errore, senza bloccare il resto della pagina.
+- La **mappa** uMap resta com’è.
+
+### Facoltativo: una mappa dai dati con Leaflet
+
+Al posto della mappa uMap puoi usare la libreria Leaflet da CDN e mettere un indicatore per ogni sede, preso da `latitudine` e `longitudine`. Attenzione: il contenitore della mappa deve avere un’altezza nel CSS, altrimenti non si vede; la mappa va creata dopo l’arrivo dei dati; latitudine e longitudine non vanno invertite; la mappa deve citare OpenStreetMap.
+
+## 7. Verifica
+
+Apri il sito con Live Preview. Fai queste prove una alla volta, ripristinando ogni volta dati, regole e file:
+
+- Nel pannello cambia il nome di una sede: ricaricando, cambia nel Programma e in Info e luoghi, senza commit.
+- In `eventi` prova a scrivere un `sede_id` che non esiste: Supabase lo rifiuta, perché c’è la chiave esterna.
+- Elimina la regola di lettura di `eventi`: il Programma mostra il messaggio di nessun evento, perché Supabase restituisce un elenco vuoto. Poi ricreala.
+- Nel codice cambia una lettera della publishable key: compaiono i messaggi d’errore del Programma e delle sedi.
+- In Info e luoghi la galleria mostra tutte le sedi e i pulsanti funzionano.
+
+Controlla anche, a larghezza di telefono e di computer, che il resto del sito funzioni come prima, meteo compreso.
+
+## 8. Scheda dati, AI e pubblicazione
+
+In `dati/SCHEMA.md` aggiorna la scheda: i dati stanno nelle tabelle di Supabase, con i tipi dei campi, la chiave esterna e la regola di sola lettura; chi li aggiorna lo fa dal pannello, senza commit. Aggiungi i nuovi campi di `sedi`.
+
+Puoi usare un chatbot o lavorare sul codice. Fornisci scheda dati, file, indirizzo del progetto e publishable key, mai la secret key; chiedi una modifica alla volta e verifica il risultato. Aggiungi al resoconto `progettazione/resoconto-ai.md` una sezione `## Sessione N` per ogni sessione di lavoro.
+
+Aggiorna la stessa repository e le stesse GitHub Pages. Prima di terminare apri la versione pubblica: Programma e Info e luoghi devono mostrare i dati di Supabase anche lì.
+
+La scadenza e la modalità di raccolta saranno comunicate dal docente.
